@@ -47,10 +47,7 @@ void URecallComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
     { 
         RecordFrame();
 
-        RecordingAccumulator = FMath::Fmod(
-            RecordingAccumulator,
-            SampleInterval
-        );
+        RecordingAccumulator = FMath::Fmod(RecordingAccumulator, SampleInterval);
     }
 } 
 
@@ -68,16 +65,13 @@ void URecallComponent::RecordFrame()
     NewFrame.Timestamp = RecordingClock;
     NewFrame.Transform = Owner->GetActorTransform();
      
-    if (UPrimitiveComponent* Primitive =
-        Cast<UPrimitiveComponent>(Owner->GetRootComponent()))
+    if (UPrimitiveComponent* Primitive = Cast<UPrimitiveComponent>(Owner->GetRootComponent()))
     {
         if (Primitive->IsSimulatingPhysics())
         {
-            NewFrame.LinearVelocity =
-                Primitive->GetPhysicsLinearVelocity();
+            NewFrame.LinearVelocity = Primitive->GetPhysicsLinearVelocity();
 
-            NewFrame.AngularVelocity =
-                Primitive->GetPhysicsAngularVelocityInRadians();
+            NewFrame.AngularVelocity = Primitive->GetPhysicsAngularVelocityInRadians();
         }
     }
 
@@ -93,11 +87,9 @@ void URecallComponent::TrimHistory()
         return;
     }
 
-    const double OldestAllowedTimestamp =
-        History.Last().Timestamp - HistoryDuration;
+    const double OldestAllowedTimestamp = History.Last().Timestamp - HistoryDuration;
      
-    while (History.Num() > 2 &&
-        History[1].Timestamp < OldestAllowedTimestamp)
+    while (History.Num() > 2 && History[1].Timestamp < OldestAllowedTimestamp)
     {
         History.RemoveAt(0, 1, EAllowShrinking::No);
     }
@@ -173,11 +165,7 @@ bool URecallComponent::GetInterpolatedFrame(double Timestamp, FRecallFrame& OutF
         return true;
     }
      
-    Timestamp = FMath::Clamp(
-        Timestamp,
-        History[0].Timestamp,
-        History.Last().Timestamp
-    );
+    Timestamp = FMath::Clamp(Timestamp, History[0].Timestamp, History.Last().Timestamp);
      
     for (int32 Index = 0; Index < History.Num() - 1; ++Index)
     {
@@ -189,8 +177,7 @@ bool URecallComponent::GetInterpolatedFrame(double Timestamp, FRecallFrame& OutF
             continue;
         }
 
-        const double TimeDifference =
-            NewerFrame.Timestamp - OlderFrame.Timestamp;
+        const double TimeDifference = NewerFrame.Timestamp - OlderFrame.Timestamp;
 
         if (TimeDifference <= UE_DOUBLE_SMALL_NUMBER)
         {
@@ -204,23 +191,11 @@ bool URecallComponent::GetInterpolatedFrame(double Timestamp, FRecallFrame& OutF
          
         OutFrame.Transform = FTransform::Identity;
 
-        OutFrame.Transform.Blend(
-            OlderFrame.Transform,
-            NewerFrame.Transform,
-            Alpha
-        );
+        OutFrame.Transform.Blend(OlderFrame.Transform, NewerFrame.Transform, Alpha);
          
-        OutFrame.LinearVelocity = FMath::Lerp(
-            OlderFrame.LinearVelocity,
-            NewerFrame.LinearVelocity,
-            Alpha
-        );
+        OutFrame.LinearVelocity = FMath::Lerp(OlderFrame.LinearVelocity, NewerFrame.LinearVelocity, Alpha);
 
-        OutFrame.AngularVelocity = FMath::Lerp(
-            OlderFrame.AngularVelocity,
-            NewerFrame.AngularVelocity,
-            Alpha
-        );
+        OutFrame.AngularVelocity = FMath::Lerp(OlderFrame.AngularVelocity, NewerFrame.AngularVelocity, Alpha);
 
         return true;
     }
@@ -239,12 +214,7 @@ void URecallComponent::ApplyFrame(const FRecallFrame& Frame)
         return;
     }
 
-    Owner->SetActorTransform(
-        Frame.Transform,
-        false,
-        nullptr,
-        ETeleportType::TeleportPhysics
-    );
+    Owner->SetActorTransform(Frame.Transform, false, nullptr, ETeleportType::TeleportPhysics);
 }
  
 void URecallComponent::FinishRecall()
@@ -271,8 +241,7 @@ void URecallComponent::FinishRecall()
      
     if (GetInterpolatedFrame(RecallTimestamp, FinalFrame))
     {
-        if (History.Num() == 0 ||
-            History.Last().Timestamp < RecallTimestamp)
+        if (History.Num() == 0 || History.Last().Timestamp < RecallTimestamp)
         {
             History.Add(FinalFrame);
         }
@@ -359,11 +328,9 @@ bool URecallComponent::StartRecallInternal()
 
         if (bWasSimulatingPhysics)
         {
-            SavedLinearVelocity =
-                Primitive->GetPhysicsLinearVelocity();
+            SavedLinearVelocity = Primitive->GetPhysicsLinearVelocity();
 
-            SavedAngularVelocity =
-                Primitive->GetPhysicsAngularVelocityInRadians();
+            SavedAngularVelocity = Primitive->GetPhysicsAngularVelocityInRadians();
         }
     }
 
@@ -382,9 +349,7 @@ bool URecallComponent::StartRecallInternal()
 
         if (bDisableCollisionDuringRecall)
         {
-            Primitive->SetCollisionEnabled(
-                ECollisionEnabled::NoCollision
-            );
+            Primitive->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         }
     }
 

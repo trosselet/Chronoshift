@@ -97,7 +97,7 @@ private:
 
     bool bHasSavedPhysicsState = false;
      
-    // SAVED PHYSICS STATE  
+    // PHYSICS STATE  
     bool bWasSimulatingPhysics = false;
 
     TEnumAsByte<ECollisionEnabled::Type> SavedCollisionEnabled = ECollisionEnabled::QueryAndPhysics;
