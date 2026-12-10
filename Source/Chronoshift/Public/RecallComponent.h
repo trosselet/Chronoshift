@@ -61,6 +61,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Recall")
     float GetHistoryDuration() const; 
 
+    UFUNCTION(BlueprintCallable, Category = "Recall")
+    void ClearHistory();
+
 private:
      
     // RECORDING  

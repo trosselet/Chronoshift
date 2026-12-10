@@ -385,3 +385,11 @@ float URecallComponent::GetHistoryDuration() const
 
     return static_cast<float>(History.Last().Timestamp - History[0].Timestamp);
 }
+
+void URecallComponent::ClearHistory()
+{
+    if (History.Num() > 2)
+    {
+        History.Empty();
+    }
+}
